@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die Geschichte der Roboter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Outfit', system-ui, sans-serif; background: #f8fafc; color: #1f2937; min-height: 100vh; display: flex; flex-direction: column; }
+
+.app { max-width: 1100px; margin: 0 auto; padding: 16px; width: 100%; flex: 1; display: flex; flex-direction: column; }
+
+.header { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; border-radius: 18px; padding: 16px 24px; box-shadow: 0 4px 16px rgba(124,58,237,0.18); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.header .progress { display: flex; gap: 4px; }
+.dot { width: 10px; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.35); cursor: pointer; transition: all 0.2s; }
+.dot.active { background: #fff; transform: scale(1.3); }
+.dot:hover { background: rgba(255,255,255,0.6); }
+
+.stage { background: #fff; border-radius: 20px; border: 1px solid #e5e7eb; box-shadow: 0 6px 20px rgba(0,0,0,0.04); padding: 22px; flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+
+.slide-img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 12px; background: #faf7f0; }
+
+.speech { background: #faf5ff; border-left: 6px solid #7c3aed; border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.55; color: #1f2937; display: flex; align-items: flex-start; gap: 12px; }
+.speech .icon { font-size: 24px; flex-shrink: 0; }
+.speech .text { flex: 1; }
+
+.controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
+.btn { background: #fff; border: 2px solid #c4b5fd; color: #5b21b6; font-family: inherit; font-size: 15px; font-weight: 700; padding: 10px 20px; border-radius: 14px; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { background: #ede9fe; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(124,58,237,0.15); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.btn.primary { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+.btn.primary:hover { background: #6d28d9; border-color: #6d28d9; }
+.btn.audio { background: #fef3c7; border-color: #fbbf24; color: #92400e; }
+.btn.audio:hover { background: #fde68a; }
+.btn.audio.playing { background: #fbbf24; color: #fff; }
+
+.counter { font-size: 14px; color: #6b7280; font-weight: 600; }
+
+.kbd-hint { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 8px; }
+
+/* --- Roboter-Bauwerkstatt (letzte Slide) --- */
+.workshop { display: none; flex: 1; flex-direction: column; gap: 14px; min-height: 0; }
+.workshop.show { display: flex; }
+.task-box { background: #fef3c7; border-left: 6px solid #f59e0b; border-radius: 12px; padding: 12px 16px; font-size: 15px; line-height: 1.5; color: #78350f; }
+.task-box b { color: #92400e; }
+.builder { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; flex: 1; min-height: 0; }
+.ws-preview { display: flex; flex-direction: column; align-items: center; gap: 12px; justify-content: center; }
+.robot-frame { width: 100%; max-width: 250px; aspect-ratio: 1; background: #faf5ff; border-radius: 16px; border: 2px dashed #c4b5fd; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.robot-frame svg { width: 100%; height: 100%; }
+.name-row { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 250px; }
+.name-row label { font-size: 13px; font-weight: 700; color: #5b21b6; white-space: nowrap; }
+.name-row input { flex: 1; font-family: inherit; font-size: 15px; font-weight: 600; padding: 8px 12px; border: 2px solid #c4b5fd; border-radius: 10px; color: #1f2937; outline: none; min-width: 0; }
+.name-row input:focus { border-color: #7c3aed; }
+.ws-controls { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.ws-group h4 { font-size: 12px; font-weight: 700; color: #6b7280; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+.ws-opts { display: flex; flex-wrap: wrap; gap: 7px; }
+.ws-opt { background: #fff; border: 2px solid #e5e7eb; border-radius: 10px; padding: 7px 11px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+.ws-opt:hover { border-color: #c4b5fd; }
+.ws-opt.active { border-color: #7c3aed; background: #ede9fe; }
+.ws-swatch { width: 34px; height: 34px; border-radius: 9px; border: 3px solid #fff; box-shadow: 0 0 0 2px #e5e7eb; cursor: pointer; transition: all 0.15s; }
+.ws-swatch:hover { transform: scale(1.08); }
+.ws-swatch.active { box-shadow: 0 0 0 3px #7c3aed; }
+.ws-actions { display: flex; gap: 9px; margin-top: 2px; }
+
+@media (max-width: 640px) {
+  .header h1 { font-size: 16px; }
+  .slide-img { max-height: 45vh; }
+  .speech { font-size: 14px; padding: 12px 14px; }
+  .btn { padding: 9px 14px; font-size: 14px; }
+  .builder { grid-template-columns: 1fr; }
+  .task-box { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>📜 Die Geschichte der Roboter</h1>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="stage">
+    <img id="slideImg" class="slide-img" src="slides/slide-1.jpg" alt="">
+    <div class="speech" id="speechBox">
+      <div class="icon">💬</div>
+      <div class="text" id="speechText"></div>
+    </div>
+
+    <!-- Letzte Slide: Roboter-Bauwerkstatt -->
+    <div class="workshop" id="workshop">
+      <div class="task-box">
+        🛠️ <b>Jetzt bist du der Gestalter!</b> Bau dir deinen eigenen Roboter: Wähle Kopf, Augen, Mund, Antenne und Farbe.<br>
+        <b>Deine Aufgabe:</b> Speichere dein Roboter-Bild auf dem iPad. Mach danach einen Screenshot und male mit den Zeichentools das <b>Zuhause deines Roboters</b> dazu. Wo wohnt er? Was braucht er dort?
+      </div>
+      <div class="builder">
+        <div class="ws-preview">
+          <div class="robot-frame" id="robotFrame"></div>
+          <div class="name-row">
+            <label for="robotName">Name:</label>
+            <input type="text" id="robotName" placeholder="z.B. Blechi 3000" maxlength="20">
+          </div>
+        </div>
+        <div class="ws-controls">
+          <div class="ws-group"><h4>Kopfform</h4><div class="ws-opts" id="headOpts"></div></div>
+          <div class="ws-group"><h4>Augen</h4><div class="ws-opts" id="eyeOpts"></div></div>
+          <div class="ws-group"><h4>Mund</h4><div class="ws-opts" id="mouthOpts"></div></div>
+          <div class="ws-group"><h4>Antenne</h4><div class="ws-opts" id="antennaOpts"></div></div>
+          <div class="ws-group"><h4>Körperfarbe</h4><div class="ws-opts" id="colorOpts"></div></div>
+          <div class="ws-actions">
+            <button class="btn" onclick="randomize()">🎲 Zufall</button>
+            <button class="btn primary" onclick="saveImage()">💾 Als Bild speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="prevBtn" onclick="prev()">← Zurück</button>
+      <button class="btn audio" id="audioBtn" onclick="toggleAudio()" style="display:none;">🔊 Vorlesen</button>
+      <span class="counter" id="counter">1 / 9</span>
+      <button class="btn primary" id="nextBtn" onclick="next()">Weiter →</button>
+    </div>
+    <div class="kbd-hint">Tipp: Mit den Pfeiltasten ← → kannst du auch blättern.</div>
+  </div>
+</div>
+
+<audio id="player"></audio>
+
+<script>
+const slides = [
+  {
+    img: 'slides/slide-1.jpg',
+    audio: 'audio/slide-1.mp3',
+    speech: 'Stell dir vor, du baust dir eine eigene Maschine. Wie würdest du ihr sagen, was sie tun soll? Heute machen wir eine Reise. Wir gehen von den ersten Zahnrädern bis zu Robotern, die selbst rechnen können. Bist du bereit?'
+  },
+  {
+    img: 'slides/slide-2.jpg',
+    audio: 'audio/slide-2.mp3',
+    speech: 'Ein Roboter weiß nicht von allein, was er tun soll. Er braucht einen Plan. Genau wie ein Rezept beim Backen. Mehl plus Wasser ergibt Teig. Bei der Maschine heißt dieser Plan Algorithmus. Eingabe, Regel, Ausgabe. Maschinen wissen nichts von allein. Wir müssen es ihnen beibringen.'
+  },
+  {
+    img: 'slides/slide-3.jpg',
+    audio: 'audio/slide-3.mp3',
+    speech: 'Probier etwas Lustiges. Stell dir vor, du steuerst einen Menschen mit verbundenen Augen. Sagst du nur "Putz die Zähne", versteht er gar nichts. Du musst jeden Schritt genau erklären. Hebe die Bürste zehn Zentimeter hoch. Bewege die Hand fünfzehn Zentimeter nach links. Schließe die Finger. Genauso denkt ein Roboter.'
+  },
+  {
+    img: 'slides/slide-4.jpg',
+    audio: 'audio/slide-4.mp3',
+    speech: 'Vor über zweihundert Jahren bauten Uhrmacher Maschinen aus Federn und Zahnrädern. Eine berühmte Ente aus Kupfer konnte sogar Wasser trinken und Körner picken. Sie sah fast lebendig aus. Aber sie dachte nicht. Sie folgte einfach den Zahnrädern in ihrem Bauch.'
+  },
+  {
+    img: 'slides/slide-6.jpg',
+    audio: 'audio/slide-6.mp3',
+    speech: 'Heute brauchen wir keine Zahnräder mehr. Wir nutzen drei coole Werkzeuge. Erst legen wir Pfeile aus Papier auf den Boden und laufen die Strecke selbst ab. Dann liest eine kleine Schnecke Farben und fährt los. Und am Tablet bauen wir bunte Blöcke wie Puzzleteile zusammen. So denkt eine Maschine heute.'
+  },
+  {
+    img: 'slides/slide-7.jpg',
+    audio: 'audio/slide-7.mp3',
+    speech: 'Jedes gute Programm braucht drei Bausteine. Erstens ein Start-Signal, zum Beispiel eine grüne Flagge. Zweitens einen Akteur, also den Roboter oder die Figur. Und drittens eine logische Aktion. Beispiel: Wenn ich die Flagge klicke, bewegt sich der Roboter zwei Schritte nach vorn. Mehr nicht, weniger nicht.'
+  },
+  {
+    img: 'slides/slide-8.jpg',
+    audio: 'audio/slide-8.mp3',
+    speech: 'Ob der Roboter den Boden saugt oder als Rover auf dem Mars fährt: Eines bleibt immer gleich. Jede Maschine ist nur so klug wie der Mensch, der ihren Plan geschrieben hat. Und das wirst du jetzt lernen. Du bist nicht mehr nur Zuschauer. Du wirst zum Gestalter.'
+  },
+  {
+    img: 'slides/slide-9.jpg',
+    audio: 'audio/slide-9.mp3',
+    speech: 'Echte Programmierer schreiben keine Karten und keine Puzzle-Blöcke. Sie tippen Buchstaben und Zeichen. Das nennt man Code. Schau dir den Bildschirm an. Links siehst du einen Scratch-Block, den du schon kennst. Rechts steht das Gleiche in einer echten Programmiersprache. Das hier ist HTML und CSS. Damit baut man Webseiten. Die Maschine versteht jede dieser Zeilen ganz genau. Wenn du einmal verstanden hast, wie Roboter denken, ist Code gar nicht so schwer.'
+  },
+  { workshop: true }
+];
+
+let current = 0;
+const player = document.getElementById('player');
+let audioAvailable = false;
+
+function checkAudio() {
+  const path = slides[current].audio;
+  if (!path || slides[current].workshop) { document.getElementById('audioBtn').style.display = 'none'; audioAvailable = false; return; }
+  fetch(path, {method: 'HEAD'}).then(r => {
+    if (r.ok) { document.getElementById('audioBtn').style.display = 'inline-flex'; audioAvailable = true; }
+    else { document.getElementById('audioBtn').style.display = 'none'; audioAvailable = false; }
+  }).catch(() => { document.getElementById('audioBtn').style.display = 'none'; });
+}
+
+function render() {
+  const s = slides[current];
+  const img = document.getElementById('slideImg');
+  const ws = document.getElementById('workshop');
+  const speechBox = document.getElementById('speechBox');
+  if (s.workshop) {
+    img.style.display = 'none';
+    speechBox.style.display = 'none';
+    ws.classList.add('show');
+  } else {
+    img.style.display = '';
+    speechBox.style.display = '';
+    ws.classList.remove('show');
+    img.src = s.img;
+    img.alt = 'Slide ' + (current+1);
+    document.getElementById('speechText').textContent = s.speech;
+  }
+  document.getElementById('counter').textContent = (current+1) + ' / ' + slides.length;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  // Progress dots
+  const prog = document.getElementById('progress');
+  prog.innerHTML = '';
+  for (let i = 0; i < slides.length; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === current ? ' active' : '');
+    dot.title = 'Folie ' + (i+1);
+    dot.onclick = () => { current = i; stopAudio(); render(); };
+    prog.appendChild(dot);
+  }
+  // Audio stop on slide change
+  stopAudio();
+  checkAudio();
+}
+
+function next() { if (current < slides.length - 1) { current++; render(); } }
+function prev() { if (current > 0) { current--; render(); } }
+
+function toggleAudio() {
+  const btn = document.getElementById('audioBtn');
+  if (player.paused) {
+    player.src = slides[current].audio;
+    player.play().then(() => {
+      btn.classList.add('playing');
+      btn.innerHTML = '⏸️ Pause';
+    }).catch(e => console.log('Audio fail:', e));
+  } else {
+    player.pause();
+    btn.classList.remove('playing');
+    btn.innerHTML = '🔊 Vorlesen';
+  }
+}
+
+function stopAudio() {
+  player.pause();
+  player.currentTime = 0;
+  const btn = document.getElementById('audioBtn');
+  btn.classList.remove('playing');
+  btn.innerHTML = '🔊 Vorlesen';
+}
+
+player.addEventListener('ended', () => {
+  const btn = document.getElementById('audioBtn');
+  btn.classList.remove('playing');
+  btn.innerHTML = '🔊 Vorlesen';
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') next();
+  else if (e.key === 'ArrowLeft') prev();
+});
+
+/* ===== Roboter-Bauwerkstatt ===== */
+const rob = { head: 0, eyes: 0, mouth: 0, antenna: 0, color: 0 };
+const robColors = ['#7c3aed', '#2563eb', '#059669', '#dc2626', '#f59e0b', '#0891b2'];
+
+function robShade(hex, pct) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + Math.round(255 * pct / 100);
+  let g = ((n >> 8) & 0xff) + Math.round(255 * pct / 100);
+  let b = (n & 0xff) + Math.round(255 * pct / 100);
+  r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function robSvg() {
+  const c = robColors[rob.color], dark = robShade(c, -22), light = robShade(c, 30);
+  let head;
+  if (rob.head === 0) head = `<rect x="55" y="45" width="90" height="80" rx="34" fill="${c}" stroke="${dark}" stroke-width="4"/>`;
+  else if (rob.head === 1) head = `<rect x="52" y="45" width="96" height="82" rx="10" fill="${c}" stroke="${dark}" stroke-width="4"/>`;
+  else head = `<rect x="66" y="42" width="68" height="88" rx="14" fill="${c}" stroke="${dark}" stroke-width="4"/>`;
+  let eye;
+  if (rob.eyes === 0) eye = `<circle cx="85" cy="82" r="13" fill="#fff"/><circle cx="85" cy="82" r="6" fill="#1f2937"/><circle cx="115" cy="82" r="13" fill="#fff"/><circle cx="115" cy="82" r="6" fill="#1f2937"/>`;
+  else if (rob.eyes === 1) eye = `<circle cx="85" cy="82" r="6" fill="#fff"/><circle cx="115" cy="82" r="6" fill="#fff"/>`;
+  else eye = `<polygon points="78,74 92,80 80,84 90,92 76,86 84,82" fill="#fef08a" stroke="${dark}" stroke-width="1.5"/><polygon points="108,74 122,80 110,84 120,92 106,86 114,82" fill="#fef08a" stroke="${dark}" stroke-width="1.5"/>`;
+  let mouth;
+  if (rob.mouth === 0) mouth = `<path d="M84 104 Q100 118 116 104" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  else if (rob.mouth === 1) mouth = `<rect x="84" y="106" width="32" height="5" rx="2.5" fill="#fff"/>`;
+  else mouth = `<polyline points="82,107 90,101 98,107 106,101 114,107" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let ant = '';
+  if (rob.antenna === 0) ant = `<line x1="100" y1="45" x2="100" y2="24" stroke="${dark}" stroke-width="4"/><circle cx="100" cy="19" r="8" fill="#ef4444" stroke="${dark}" stroke-width="2"/>`;
+  else if (rob.antenna === 1) ant = `<line x1="100" y1="45" x2="100" y2="30" stroke="${dark}" stroke-width="4"/><polygon points="100,10 108,26 100,24 104,36 92,22 100,24" fill="#fbbf24" stroke="${dark}" stroke-width="1.5"/>`;
+  return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+    <rect x="60" y="128" width="80" height="66" rx="16" fill="${light}" stroke="${dark}" stroke-width="4"/>
+    <rect x="78" y="146" width="44" height="30" rx="6" fill="#fff" opacity="0.55"/>
+    <circle cx="90" cy="161" r="4" fill="${dark}"/><circle cx="110" cy="161" r="4" fill="${dark}"/>
+    <rect x="40" y="138" width="16" height="42" rx="8" fill="${c}" stroke="${dark}" stroke-width="3"/>
+    <rect x="144" y="138" width="16" height="42" rx="8" fill="${c}" stroke="${dark}" stroke-width="3"/>
+    <rect x="76" y="192" width="16" height="20" rx="6" fill="${dark}"/>
+    <rect x="108" y="192" width="16" height="20" rx="6" fill="${dark}"/>
+    <rect x="92" y="120" width="16" height="14" fill="${dark}"/>
+    ${ant}${head}${eye}${mouth}
+  </svg>`;
+}
+
+function robRender() {
+  document.getElementById('robotFrame').innerHTML = robSvg();
+  document.querySelectorAll('#headOpts .ws-opt').forEach((el, i) => el.classList.toggle('active', i === rob.head));
+  document.querySelectorAll('#eyeOpts .ws-opt').forEach((el, i) => el.classList.toggle('active', i === rob.eyes));
+  document.querySelectorAll('#mouthOpts .ws-opt').forEach((el, i) => el.classList.toggle('active', i === rob.mouth));
+  document.querySelectorAll('#antennaOpts .ws-opt').forEach((el, i) => el.classList.toggle('active', i === rob.antenna));
+  document.querySelectorAll('#colorOpts .ws-swatch').forEach((el, i) => el.classList.toggle('active', i === rob.color));
+}
+
+function robBuildOpts(id, labels, key) {
+  const c = document.getElementById(id);
+  labels.forEach((label, i) => {
+    const b = document.createElement('button');
+    b.className = 'ws-opt'; b.textContent = label;
+    b.onclick = () => { rob[key] = i; robRender(); };
+    c.appendChild(b);
+  });
+}
+robBuildOpts('headOpts', ['⬤ rund', '▢ eckig', '▯ schmal'], 'head');
+robBuildOpts('eyeOpts', ['😊 groß', '• klein', '⚡ Blitz'], 'eyes');
+robBuildOpts('mouthOpts', ['🙂 Lächeln', '➖ gerade', '⚡ Zickzack'], 'mouth');
+robBuildOpts('antennaOpts', ['🔴 Kugel', '⚡ Blitz', '∅ keine'], 'antenna');
+const robColorC = document.getElementById('colorOpts');
+robColors.forEach((col, i) => {
+  const s = document.createElement('div');
+  s.className = 'ws-swatch'; s.style.background = col;
+  s.onclick = () => { rob.color = i; robRender(); };
+  robColorC.appendChild(s);
+});
+
+function randomize() {
+  rob.head = Math.floor(Math.random() * 3);
+  rob.eyes = Math.floor(Math.random() * 3);
+  rob.mouth = Math.floor(Math.random() * 3);
+  rob.antenna = Math.floor(Math.random() * 3);
+  rob.color = Math.floor(Math.random() * robColors.length);
+  robRender();
+}
+
+function saveImage() {
+  const name = (document.getElementById('robotName').value || 'Mein Roboter').trim();
+  const W = 600, H = 720;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#faf5ff'; ctx.fillRect(0, 0, W, H);
+  const img = new Image();
+  const blob = new Blob([robSvg()], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  img.onload = () => {
+    ctx.drawImage(img, 60, 20, 480, 528);
+    ctx.fillStyle = '#5b21b6';
+    ctx.font = '700 42px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(name, W / 2, 640);
+    URL.revokeObjectURL(url);
+    const a = document.createElement('a');
+    a.download = name.replace(/[^a-z0-9äöü ]/gi, '_') + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+  img.src = url;
+}
+robRender();
+
+render();
+</script>
+
+</body>
+</html>
